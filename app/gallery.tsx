@@ -1,0 +1,139 @@
+"use client";
+
+import Image from "next/image";
+import { useRef, useState } from "react";
+import type { ProjectImage } from "@/lib/projects";
+import Arrow from "./arrow";
+
+type GalleryProps = {
+    images: ProjectImage[];
+    index: number;
+    onSelect: (index: number) => void;
+};
+
+type Cursor = { x: number; y: number; direction: "left" | "right" };
+
+export default function Gallery({ images, index, onSelect }: GalleryProps) {
+    const frameRef = useRef<HTMLDivElement>(null);
+    const [cursor, setCursor] = useState<Cursor | null>(null);
+
+    // Slides that have already been shown stay mounted so going back is instant;
+    // they're in the browser cache by then, so keeping them costs nothing.
+    const [seen, setSeen] = useState<number[]>([index]);
+    // The next slide is only fetched once the current one has arrived, so the
+    // first paint never competes with a prefetch.
+    const [warm, setWarm] = useState(false);
+
+    if (!seen.includes(index)) setSeen([...seen, index]);
+
+    const step = (delta: number) =>
+        onSelect((index + delta + images.length) % images.length);
+
+    const upcoming = (index + 1) % images.length;
+
+    /**
+     * Hovering the frame replaces the pointer with a circular arrow button; which
+     * half of the image you're over decides the direction, and a click follows it.
+     */
+    function trackCursor(event: React.PointerEvent<HTMLDivElement>) {
+        if (event.pointerType !== "mouse") return;
+
+        const frame = frameRef.current;
+        if (!frame) return;
+
+        const bounds = frame.getBoundingClientRect();
+        const x = event.clientX - bounds.left;
+
+        setCursor({
+            x,
+            y: event.clientY - bounds.top,
+            direction: x < bounds.width / 2 ? "left" : "right",
+        });
+    }
+
+    return (
+        <section className="gallery flex w-full flex-col lg:w-auto">
+            <div
+                ref={frameRef}
+                onPointerMove={trackCursor}
+                onPointerLeave={() => setCursor(null)}
+                onClick={() => step(cursor?.direction === "left" ? -1 : 1)}
+                className={`gallery-frame relative w-full overflow-hidden bg-pane select-none ${
+                    cursor ? "gallery-frame--cursor-nav" : ""
+                }`}
+            >
+                {images.map((image, i) => {
+                    // Slides outside this window are never put in the DOM, so the other
+                    // pieces  and every other project  are never requested at all.
+                    const mounted =
+                        i === index ||
+                        seen.includes(i) ||
+                        (warm && i === upcoming);
+                    if (!mounted) return null;
+
+                    return (
+                        <Image
+                            key={image.src}
+                            src={image.src}
+                            alt={image.alt}
+                            fill
+                            // Matches the `.gallery` width in globals.css.
+                            sizes="(min-width: 1024px) min(73vh, 47vw), 100vw"
+                            // The opening slide is the LCP element; the rest are prefetches.
+                            priority={i === 0}
+                            loading={i === 0 ? undefined : "eager"}
+                            // Animated formats break when resized, so pass them through.
+                            unoptimized={image.animated}
+                            onLoad={() => setWarm(true)}
+                            aria-hidden={i !== index}
+                            className={`object-cover transition-opacity duration-500 ease-out ${
+                                i === index ? "opacity-100" : "opacity-0"
+                            }`}
+                        />
+                    );
+                })}
+
+                {cursor && (
+                    <div
+                        style={{ left: cursor.x, top: cursor.y }}
+                        className="pointer-events-none absolute z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/30 bg-white/60 text-foreground backdrop-blur-[2px]"
+                    >
+                        <Arrow
+                            direction={cursor.direction}
+                            className="w-[13px]"
+                        />
+                    </div>
+                )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 items-center text-[12px] text-meta lg:mt-0 lg:h-12">
+                <span aria-live="polite">
+                    {index + 1}/{images.length}
+                </span>
+
+                <div className="flex items-center justify-self-center">
+                    <button
+                        type="button"
+                        aria-label="Previous image"
+                        onClick={() => step(-1)}
+                        className="px-3 py-2 transition-colors hover:text-foreground"
+                    >
+                        <Arrow direction="left" className="w-[15px]" />
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Next image"
+                        onClick={() => step(1)}
+                        className="px-3 py-2 transition-colors hover:text-foreground"
+                    >
+                        <Arrow direction="right" className="w-[15px]" />
+                    </button>
+                </div>
+
+                <span className="hidden justify-self-end lg:block">
+                    Use arrow keys to navigate
+                </span>
+            </div>
+        </section>
+    );
+}

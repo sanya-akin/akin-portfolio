@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/*
+ * The design is committed to a single light look  no dark palette.
+ */
+:root {
+    --background: #ffffff;
+    --foreground: #171717;
+
+    /* Small caption type: "Graphic Designer / Portfolio 2026", slide counter. */
+    --meta: #a5a5a5;
+    /* Inactive tabs and project names. */
+    --muted: #b4b4b4;
+    /* Project description paragraphs. */
+    --body: #333333;
+    /* Hairlines between project rows. */
+    --rule: #e6e6e6;
+    /* "Copy my Email". */
+    --accent: #2f2fee;
+    /* Behind the gallery image, visible only while it loads. */
+    --pane: #efefef;
+
+    /* Every piece in /public shares this ratio, so the gallery frame uses it. */
+    --frame-ratio: 0.681;
+    /*
+   * How much wider than a pure aspect-ratio fit the showcase runs. Above 1 the
+   * frame is wider than the artwork and `object-cover` trims the top and bottom
+   * to match  at 1.06 that's ~3% off each edge. Set to 1 for no crop at all.
+   */
+    --frame-scale: 1.06;
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-meta: var(--meta);
+    --color-muted: var(--muted);
+    --color-body: var(--body);
+    --color-rule: var(--rule);
+    --color-accent: var(--accent);
+    --color-pane: var(--pane);
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
+}
+
+body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.gallery-frame {
+    aspect-ratio: var(--frame-ratio);
+}
+
+/*
+ * Desktop only: the page is exactly one viewport tall and the gallery is sized
+ * from the available height, so its width follows the artwork's aspect ratio.
+ * Tailwind can't express the interdependency, so it lives here.
+ */
+@media (min-width: 1024px) {
+    .gallery {
+        /* viewport - page padding (2 x 1.25rem) - footer row (3rem) */
+        --frame-height: calc(100dvh - 2.5rem - 3rem);
+        width: min(
+            calc(var(--frame-height) * var(--frame-ratio) * var(--frame-scale)),
+            47%
+        );
+    }
+
+    .gallery-frame {
+        height: var(--frame-height);
+    }
+}
+
+/* The gallery swaps in a custom circular cursor while it's hovered. */
+.gallery-frame--cursor-nav {
+    cursor: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
