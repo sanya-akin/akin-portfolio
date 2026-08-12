@@ -17,6 +17,12 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
     const [categoryName, setCategoryName] = useState(categories[0]?.name ?? "");
     const [slug, setSlug] = useState(categories[0]?.projects[0]?.slug ?? "");
     const [index, setIndex] = useState(0);
+    // While any row or tab is hovered it becomes the only dark item and the
+    // rest of the table drops back to grey, including the current selection.
+    const [hovered, setHovered] = useState<string | null>(null);
+
+    const lit = (key: string, selected: boolean) =>
+        hovered ? hovered === key : selected;
 
     const category =
         categories.find((entry) => entry.name === categoryName) ??
@@ -111,6 +117,8 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 <div className="mt-16 flex flex-col gap-10 lg:mt-0 lg:mb-5 lg:flex-row lg:gap-[59px]">
                     <nav
                         aria-label="Projects"
+                        onMouseLeave={() => setHovered(null)}
+                        onBlur={() => setHovered(null)}
                         className="w-full lg:w-[235px] lg:shrink-0"
                     >
                         <div className="flex items-baseline justify-between border-b border-rule pb-5 text-[17px] leading-[1.25]">
@@ -119,11 +127,20 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                                     key={entry.name}
                                     type="button"
                                     onClick={() => selectCategory(entry)}
+                                    onMouseEnter={() =>
+                                        setHovered(`tab:${entry.name}`)
+                                    }
+                                    onFocus={() =>
+                                        setHovered(`tab:${entry.name}`)
+                                    }
                                     aria-pressed={entry.name === category.name}
                                     className={`transition-colors duration-200 ${
-                                        entry.name === category.name
+                                        lit(
+                                            `tab:${entry.name}`,
+                                            entry.name === category.name,
+                                        )
                                             ? "text-foreground"
-                                            : "text-muted hover:text-foreground"
+                                            : "text-muted"
                                     }`}
                                 >
                                     {entry.name}
@@ -139,13 +156,22 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                                         onClick={() =>
                                             selectProject(entry.slug)
                                         }
+                                        onMouseEnter={() =>
+                                            setHovered(`project:${entry.slug}`)
+                                        }
+                                        onFocus={() =>
+                                            setHovered(`project:${entry.slug}`)
+                                        }
                                         aria-current={
                                             entry.slug === project.slug
                                         }
                                         className={`block w-full border-b border-rule py-[19.4px] text-left text-[17px] leading-[1.25] transition-colors duration-200 ${
-                                            entry.slug === project.slug
+                                            lit(
+                                                `project:${entry.slug}`,
+                                                entry.slug === project.slug,
+                                            )
                                                 ? "text-foreground"
-                                                : "text-muted hover:text-foreground"
+                                                : "text-muted"
                                         }`}
                                     >
                                         {entry.title}

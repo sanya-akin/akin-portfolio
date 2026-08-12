@@ -125,7 +125,7 @@ async function readProject(folder: string): Promise<Project | null> {
     images: files.map((file, i) => ({
       // Encode once here so spaces in folder/file names survive the URL.
       src: `/${encodeURIComponent(folder)}/${encodeURIComponent(file)}`,
-      alt: `${title}  image ${i + 1} of ${files.length}`,
+      alt: `${title} - image ${i + 1} of ${files.length}`,
       animated: ANIMATED_EXTENSIONS.has(path.extname(file).toLowerCase()),
     })),
   };
