@@ -20,6 +20,8 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
     // While any row or tab is hovered it becomes the only dark item and the
     // rest of the table drops back to grey, including the current selection.
     const [hovered, setHovered] = useState<string | null>(null);
+    // Reaching for the email recedes the two secondary links the same way.
+    const [emailHovered, setEmailHovered] = useState(false);
 
     const lit = (key: string, selected: boolean) =>
         hovered ? hovered === key : selected;
@@ -80,23 +82,29 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 <section className="mt-16 lg:mt-0">
                     <p className="max-w-[38rem] text-[17px] leading-[1.5] lg:max-w-none">
                         <span className="lg:block">
-                            Hiii, I&rsquo;m Akin. I design brand identities and
-                            flirt with interface design.{" "}
+                            Hiii, I&rsquo;m Akin. I&rsquo;m a graphic designer
+                            who flirts with interface design.{" "}
                         </span>
                         <span className="lg:block">
-                            I&rsquo;m available for freelance and full time
+                            I&rsquo;m available for freelance and full-time
                             roles. Please hire me.
                         </span>
                     </p>
 
                     <div className="mt-[1.9rem] flex flex-wrap items-baseline gap-x-[22px] gap-y-2 text-[17px]">
-                        {EMAIL && <CopyEmail />}
+                        {EMAIL && (
+                            <CopyEmail onHoverChange={setEmailHovered} />
+                        )}
                         {TWITTER_URL && (
                             <a
                                 href={TWITTER_URL}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="underline-offset-[3px] hover:underline"
+                                className={`underline-offset-[3px] transition-colors duration-200 hover:underline ${
+                                    emailHovered
+                                        ? "text-muted"
+                                        : "text-foreground"
+                                }`}
                             >
                                 Twitter
                             </a>
@@ -104,7 +112,11 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                         {ARTICLES_URL && (
                             <a
                                 href={ARTICLES_URL}
-                                className="underline-offset-[3px] hover:underline"
+                                className={`underline-offset-[3px] transition-colors duration-200 hover:underline ${
+                                    emailHovered
+                                        ? "text-muted"
+                                        : "text-foreground"
+                                }`}
                             >
                                 Articles
                             </a>
@@ -208,7 +220,11 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
     );
 }
 
-function CopyEmail() {
+function CopyEmail({
+    onHoverChange,
+}: {
+    onHoverChange: (hovered: boolean) => void;
+}) {
     const [copied, setCopied] = useState(false);
     const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -234,6 +250,10 @@ function CopyEmail() {
         <button
             type="button"
             onClick={copy}
+            onMouseEnter={() => onHoverChange(true)}
+            onMouseLeave={() => onHoverChange(false)}
+            onFocus={() => onHoverChange(true)}
+            onBlur={() => onHoverChange(false)}
             className="text-accent underline-offset-[3px] hover:underline"
         >
             {copied ? "Email copied" : "Copy my Email"}
