@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category } from "@/lib/projects";
 import Gallery from "./gallery";
 
@@ -17,14 +17,12 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
     const [categoryName, setCategoryName] = useState(categories[0]?.name ?? "");
     const [slug, setSlug] = useState(categories[0]?.projects[0]?.slug ?? "");
     const [index, setIndex] = useState(0);
-    // While any row or tab is hovered it becomes the only dark item and the
-    // rest of the table drops back to grey, including the current selection.
-    const [hovered, setHovered] = useState<string | null>(null);
+    // Separate per-section hover state, so hovering a project row can't dim
+    // the tab strip and hovering a tab can't dim the project list.
+    const [hoveredTab, setHoveredTab] = useState<string | null>(null);
+    const [hoveredProject, setHoveredProject] = useState<string | null>(null);
     // Reaching for the email recedes the two secondary links the same way.
     const [emailHovered, setEmailHovered] = useState(false);
-
-    const lit = (key: string, selected: boolean) =>
-        hovered ? hovered === key : selected;
 
     const category =
         categories.find((entry) => entry.name === categoryName) ??
@@ -36,19 +34,94 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
 
     const length = project?.images.length ?? 0;
 
+    const selectCategory = useCallback((next: Category) => {
+        setCategoryName(next.name);
+        setSlug(next.projects[0]?.slug ?? "");
+        setIndex(0);
+    }, []);
+
+    const selectProject = useCallback((nextSlug: string) => {
+        setSlug(nextSlug);
+        setIndex(0);
+    }, []);
+
+    const stepImage = useCallback(
+        (delta: number) => {
+            if (!category || !project) return;
+
+            const next = index + delta;
+            if (next >= 0 && next < length) {
+                setIndex(next);
+                return;
+            }
+
+            const projects = category.projects;
+            if (projects.length <= 1) {
+                setIndex((next + length) % length);
+                return;
+            }
+
+            // Ran off the end of this project's images: auto-advance into the
+            // neighboring project instead of restarting at image 1.
+            const currentIdx = projects.findIndex(
+                (entry) => entry.slug === project.slug,
+            );
+            const nextProject =
+                projects[(currentIdx + delta + projects.length) % projects.length];
+            setSlug(nextProject.slug);
+            setIndex(delta > 0 ? 0 : nextProject.images.length - 1);
+        },
+        [category, project, index, length],
+    );
+
+    const stepProject = useCallback(
+        (delta: number) => {
+            if (!category || !project) return;
+
+            const projects = category.projects;
+            if (projects.length <= 1) return;
+
+            const currentIdx = projects.findIndex(
+                (entry) => entry.slug === project.slug,
+            );
+            const nextProject =
+                projects[(currentIdx + delta + projects.length) % projects.length];
+            selectProject(nextProject.slug);
+        },
+        [category, project, selectProject],
+    );
+
+    // While a row or tab is hovered it becomes the only dark item in its own
+    // section; hovering the item that's already active is a no-op either way.
+    const litTab = (name: string) =>
+        hoveredTab ? hoveredTab === name : name === category?.name;
+    const litProject = (projectSlug: string) =>
+        hoveredProject ? hoveredProject === projectSlug : projectSlug === project?.slug;
+
     useEffect(() => {
-        if (length === 0) return;
-
         function onKeyDown(event: KeyboardEvent) {
-            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-
-            const delta = event.key === "ArrowLeft" ? -1 : 1;
-            setIndex((current) => (current + delta + length) % length);
+            switch (event.key) {
+                case "ArrowLeft":
+                    stepImage(-1);
+                    break;
+                case "ArrowRight":
+                    stepImage(1);
+                    break;
+                case "ArrowUp":
+                    stepProject(-1);
+                    break;
+                case "ArrowDown":
+                    stepProject(1);
+                    break;
+                default:
+                    return;
+            }
+            event.preventDefault();
         }
 
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [length]);
+    }, [stepImage, stepProject]);
 
     if (!category || !project) {
         return (
@@ -56,17 +129,6 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 Add a folder of images to /public to publish a project.
             </main>
         );
-    }
-
-    function selectCategory(next: Category) {
-        setCategoryName(next.name);
-        setSlug(next.projects[0]?.slug ?? "");
-        setIndex(0);
-    }
-
-    function selectProject(nextSlug: string) {
-        setSlug(nextSlug);
-        setIndex(0);
     }
 
     return (
@@ -112,6 +174,8 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                         {ARTICLES_URL && (
                             <a
                                 href={ARTICLES_URL}
+                                target="_blank"
+                                rel="noreferrer"
                                 className={`underline-offset-[3px] transition-colors duration-200 hover:underline ${
                                     emailHovered
                                         ? "text-muted"
@@ -129,28 +193,25 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 <div className="mt-16 flex flex-col gap-10 lg:mt-0 lg:mb-5 lg:flex-row lg:gap-[59px]">
                     <nav
                         aria-label="Projects"
-                        onMouseLeave={() => setHovered(null)}
-                        onBlur={() => setHovered(null)}
                         className="w-full lg:w-[235px] lg:shrink-0"
                     >
-                        <div className="flex items-baseline justify-between border-b border-rule pb-5 text-[17px] leading-[1.25]">
+                        <div
+                            onMouseLeave={() => setHoveredTab(null)}
+                            onBlur={() => setHoveredTab(null)}
+                            className="flex items-baseline justify-between border-b border-rule pb-5 text-[17px] leading-[1.25]"
+                        >
                             {categories.map((entry) => (
                                 <button
                                     key={entry.name}
                                     type="button"
                                     onClick={() => selectCategory(entry)}
                                     onMouseEnter={() =>
-                                        setHovered(`tab:${entry.name}`)
+                                        setHoveredTab(entry.name)
                                     }
-                                    onFocus={() =>
-                                        setHovered(`tab:${entry.name}`)
-                                    }
+                                    onFocus={() => setHoveredTab(entry.name)}
                                     aria-pressed={entry.name === category.name}
                                     className={`transition-colors duration-200 ${
-                                        lit(
-                                            `tab:${entry.name}`,
-                                            entry.name === category.name,
-                                        )
+                                        litTab(entry.name)
                                             ? "text-foreground"
                                             : "text-muted"
                                     }`}
@@ -160,7 +221,10 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                             ))}
                         </div>
 
-                        <ul>
+                        <ul
+                            onMouseLeave={() => setHoveredProject(null)}
+                            onBlur={() => setHoveredProject(null)}
+                        >
                             {category.projects.map((entry) => (
                                 <li key={entry.slug}>
                                     <button
@@ -169,19 +233,16 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                                             selectProject(entry.slug)
                                         }
                                         onMouseEnter={() =>
-                                            setHovered(`project:${entry.slug}`)
+                                            setHoveredProject(entry.slug)
                                         }
                                         onFocus={() =>
-                                            setHovered(`project:${entry.slug}`)
+                                            setHoveredProject(entry.slug)
                                         }
                                         aria-current={
                                             entry.slug === project.slug
                                         }
                                         className={`block w-full border-b border-rule py-[19.4px] text-left text-[17px] leading-[1.25] transition-colors duration-200 ${
-                                            lit(
-                                                `project:${entry.slug}`,
-                                                entry.slug === project.slug,
-                                            )
+                                            litProject(entry.slug)
                                                 ? "text-foreground"
                                                 : "text-muted"
                                         }`}
@@ -214,7 +275,7 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 key={project.slug}
                 images={project.images}
                 index={index}
-                onSelect={setIndex}
+                onStep={stepImage}
             />
         </main>
     );

@@ -8,12 +8,14 @@ import Arrow from "./arrow";
 type GalleryProps = {
     images: ProjectImage[];
     index: number;
-    onSelect: (index: number) => void;
+    // Steps the gallery by +/-1; the caller decides what happens at the ends
+    // (e.g. auto-advancing into the neighboring project).
+    onStep: (delta: number) => void;
 };
 
 type Cursor = { x: number; y: number; direction: "left" | "right" };
 
-export default function Gallery({ images, index, onSelect }: GalleryProps) {
+export default function Gallery({ images, index, onStep }: GalleryProps) {
     const frameRef = useRef<HTMLDivElement>(null);
     const [cursor, setCursor] = useState<Cursor | null>(null);
 
@@ -25,9 +27,6 @@ export default function Gallery({ images, index, onSelect }: GalleryProps) {
     const [warm, setWarm] = useState(false);
 
     if (!seen.includes(index)) setSeen([...seen, index]);
-
-    const step = (delta: number) =>
-        onSelect((index + delta + images.length) % images.length);
 
     const upcoming = (index + 1) % images.length;
 
@@ -57,7 +56,7 @@ export default function Gallery({ images, index, onSelect }: GalleryProps) {
                 ref={frameRef}
                 onPointerMove={trackCursor}
                 onPointerLeave={() => setCursor(null)}
-                onClick={() => step(cursor?.direction === "left" ? -1 : 1)}
+                onClick={() => onStep(cursor?.direction === "left" ? -1 : 1)}
                 className={`gallery-frame relative w-full overflow-hidden bg-pane select-none ${
                     cursor ? "gallery-frame--cursor-nav" : ""
                 }`}
@@ -115,7 +114,7 @@ export default function Gallery({ images, index, onSelect }: GalleryProps) {
                     <button
                         type="button"
                         aria-label="Previous image"
-                        onClick={() => step(-1)}
+                        onClick={() => onStep(-1)}
                         className="px-3 py-2 transition-colors hover:text-foreground"
                     >
                         <Arrow direction="left" className="w-[15px]" />
@@ -123,7 +122,7 @@ export default function Gallery({ images, index, onSelect }: GalleryProps) {
                     <button
                         type="button"
                         aria-label="Next image"
-                        onClick={() => step(1)}
+                        onClick={() => onStep(1)}
                         className="px-3 py-2 transition-colors hover:text-foreground"
                     >
                         <Arrow direction="right" className="w-[15px]" />
