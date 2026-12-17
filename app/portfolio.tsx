@@ -132,28 +132,28 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
     }
 
     return (
-        <main className="flex min-h-dvh flex-col px-6 pt-8 pb-14 lg:grid lg:h-dvh lg:min-h-[30rem] lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:px-5 lg:py-5">
-            <div className="flex min-w-0 flex-col lg:col-start-1 lg:row-start-1">
-                <header className="text-[11px] leading-[1.35] text-meta lg:text-[clamp(10px,1.35dvh,11px)]">
+        <main className="flex min-h-dvh flex-col px-6 pt-8 pb-14 md:grid md:h-dvh md:min-h-[30rem] md:grid-cols-[minmax(0,1fr)_auto] md:grid-rows-[1fr_auto] md:gap-x-8 md:px-5 md:py-5">
+            <div className="flex min-w-0 flex-col md:col-start-1 md:row-start-1">
+                <header className="text-[11px] leading-[1.35] text-meta md:text-[clamp(10px,1.35dvh,11px)]">
                     <p>Graphic Designer</p>
                     <p>Portfolio 2026</p>
                 </header>
 
-                <div className="hidden lg:block lg:flex-[0.56]" aria-hidden />
+                <div className="hidden md:block md:flex-[0.56]" aria-hidden />
 
-                <section className="mt-10 lg:mt-0">
-                    <p className="max-w-[38rem] text-[17px] leading-[1.5] lg:max-w-none lg:text-[clamp(13.5px,min(1.85dvh,1.15vw),17px)]">
-                        <span className="lg:block">
+                <section className="mt-10 md:mt-0">
+                    <p className="max-w-[38rem] text-[17px] leading-[1.5] md:max-w-none md:text-[clamp(13.5px,min(1.85dvh,1.15vw),17px)]">
+                        <span className="md:block">
                             Hiii, I&rsquo;m Akin. I design brand identities and
                             websites.{" "}
                         </span>
-                        <span className="lg:block">
+                        <span className="md:block">
                             I&rsquo;m available for freelance and full-time
                             roles.
                         </span>
                     </p>
 
-                    <div className="mt-6 flex flex-wrap items-baseline gap-x-[22px] gap-y-2 text-[17px] lg:mt-[clamp(14px,2.4dvh,30px)] lg:text-[clamp(13.5px,min(1.85dvh,1.15vw),17px)]">
+                    <div className="mt-6 flex flex-wrap items-baseline gap-x-[22px] gap-y-2 text-[17px] md:mt-[clamp(14px,2.4dvh,30px)] md:text-[clamp(13.5px,min(1.85dvh,1.15vw),17px)]">
                         {EMAIL && (
                             <CopyEmail onHoverChange={setEmailHovered} />
                         )}
@@ -188,10 +188,10 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                     </div>
                 </section>
 
-                <div className="hidden lg:block lg:flex-1" aria-hidden />
+                <div className="hidden md:block md:flex-1" aria-hidden />
 
                 {/* Mobile project switcher sits right above the gallery so work is immediately visible. */}
-                <nav aria-label="Projects" className="mt-10 border-t border-rule pt-7 lg:hidden">
+                <nav aria-label="Projects" className="mt-10 border-t border-rule pt-7 md:hidden">
                     {categories.length > 1 ? (
                         <div className="mb-3 flex items-baseline gap-5 text-[12px] leading-[1.25]">
                             {categories.map((entry) => (
@@ -242,13 +242,13 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 images={project.images}
                 index={index}
                 onStep={stepImage}
-                className="mt-5 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mt-0"
+                className="mt-5 md:col-start-2 md:row-start-1 md:row-span-2 md:mt-0"
             />
 
-            <div className="mt-8 flex flex-col lg:col-start-1 lg:row-start-2 lg:mt-0 lg:mb-[clamp(8px,1.8dvh,20px)] lg:flex-row lg:gap-[clamp(24px,3.8vw,59px)]">
+            <div className="mt-8 flex flex-col md:col-start-1 md:row-start-2 md:mt-0 md:mb-[clamp(8px,1.8dvh,20px)] md:flex-row md:gap-[clamp(20px,3.5vw,59px)]">
                 <nav
                     aria-label="Projects"
-                    className="hidden w-[clamp(165px,15vw,235px)] shrink-0 lg:block"
+                    className="hidden w-[clamp(140px,15vw,235px)] shrink-0 md:block"
                 >
                     <div
                         onMouseLeave={() => setHoveredTab(null)}
@@ -304,13 +304,13 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 </nav>
 
                 {project.description && (
-                    <div className="max-w-[22.5rem] text-[14px] leading-[1.7] text-body lg:max-w-[clamp(17rem,22vw,22.5rem)] lg:text-[clamp(11.5px,min(1.55dvh,0.95vw),14px)] lg:leading-[1.6]">
+                    <div className="max-w-[22.5rem] text-[14px] leading-[1.7] text-body md:max-w-[clamp(14rem,22vw,22.5rem)] md:text-[clamp(11.5px,min(1.55dvh,0.95vw),14px)] md:leading-[1.6]">
                         {project.description
                             .split(/\n{2,}/)
                             .map((paragraph) => (
                                 <p
                                     key={paragraph}
-                                    className="mt-6 first:mt-0 lg:mt-[clamp(12px,2dvh,24px)] lg:first:mt-0"
+                                    className="mt-6 first:mt-0 md:mt-[clamp(12px,2dvh,24px)] md:first:mt-0"
                                 >
                                     {paragraph}
                                 </p>

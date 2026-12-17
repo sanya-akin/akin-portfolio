@@ -104,7 +104,7 @@ export default function Gallery({
 
     return (
         <section
-            className={`gallery flex w-full flex-col lg:w-auto ${className}`}
+            className={`gallery flex w-full flex-col md:w-auto ${className}`}
         >
             <div
                 ref={frameRef}
@@ -133,7 +133,7 @@ export default function Gallery({
                             alt={image.alt}
                             fill
                             // Matches the `.gallery` width in globals.css.
-                            sizes="(min-width: 1024px) min(73vh, 47vw), 100vw"
+                            sizes="(min-width: 768px) min(73vh, 47vw), 100vw"
                             // The opening slide is the LCP element; the rest are prefetches.
                             priority={i === 0}
                             loading={i === 0 ? undefined : "eager"}
@@ -161,8 +161,8 @@ export default function Gallery({
                 )}
             </div>
 
-            <div className="mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-[12px] text-meta lg:mt-0 lg:h-[clamp(2rem,4.5dvh,3rem)] lg:text-[clamp(10px,1.35dvh,12px)]">
-                <span aria-live="polite">
+            <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-[12px] text-meta md:mt-0 md:h-[clamp(2rem,4.5dvh,3rem)] md:text-[clamp(10px,1.35dvh,12px)]">
+                <span aria-live="polite" className="justify-self-start tabular-nums">
                     {index + 1}/{images.length}
                 </span>
 
@@ -185,10 +185,10 @@ export default function Gallery({
                     </button>
                 </div>
 
-                <span className="justify-self-end whitespace-nowrap lg:hidden">
+                <span className="justify-self-end whitespace-nowrap md:hidden">
                     Swipe or tap
                 </span>
-                <span className="hidden justify-self-end whitespace-nowrap lg:block">
+                <span className="hidden justify-self-end whitespace-nowrap md:block">
                     Use arrow keys to navigate
                 </span>
             </div>
