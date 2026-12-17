@@ -132,28 +132,28 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
     }
 
     return (
-        <main className="flex min-h-dvh flex-col gap-14 px-6 py-10 lg:h-dvh lg:min-h-[38rem] lg:flex-row lg:items-stretch lg:gap-8 lg:px-5 lg:py-5">
-            <div className="flex min-w-0 flex-1 flex-col">
-                <header className="text-[11px] leading-[1.35] text-meta lg:pt-[3.5rem]">
+        <main className="flex min-h-dvh flex-col px-6 pt-8 pb-14 lg:grid lg:h-dvh lg:min-h-[38rem] lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:px-5 lg:py-5">
+            <div className="flex min-w-0 flex-col lg:col-start-1 lg:row-start-1">
+                <header className="text-[11px] leading-[1.35] text-meta">
                     <p>Graphic Designer</p>
                     <p>Portfolio 2026</p>
                 </header>
 
                 <div className="hidden lg:block lg:flex-[0.56]" aria-hidden />
 
-                <section className="mt-16 lg:mt-0">
+                <section className="mt-10 lg:mt-0">
                     <p className="max-w-[38rem] text-[17px] leading-[1.5] lg:max-w-none">
                         <span className="lg:block">
-                            Hiii, I&rsquo;m Akin. I&rsquo;m a graphic designer
-                            who flirts with interface design.{" "}
+                            Hiii, I&rsquo;m Akin. I design brand identities and
+                            websites.{" "}
                         </span>
                         <span className="lg:block">
                             I&rsquo;m available for freelance and full-time
-                            roles. Please hire me.
+                            roles.
                         </span>
                     </p>
 
-                    <div className="mt-[1.9rem] flex flex-wrap items-baseline gap-x-[22px] gap-y-2 text-[17px]">
+                    <div className="mt-6 flex flex-wrap items-baseline gap-x-[22px] gap-y-2 text-[17px] lg:mt-[1.9rem]">
                         {EMAIL && (
                             <CopyEmail onHoverChange={setEmailHovered} />
                         )}
@@ -190,28 +190,18 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
 
                 <div className="hidden lg:block lg:flex-1" aria-hidden />
 
-                <div className="mt-16 flex flex-col gap-10 lg:mt-0 lg:mb-5 lg:flex-row lg:gap-[59px]">
-                    <nav
-                        aria-label="Projects"
-                        className="w-full lg:w-[235px] lg:shrink-0"
-                    >
-                        <div
-                            onMouseLeave={() => setHoveredTab(null)}
-                            onBlur={() => setHoveredTab(null)}
-                            className="flex items-baseline justify-between border-b border-rule pb-5 text-[17px] leading-[1.25]"
-                        >
+                {/* Mobile project switcher sits right above the gallery so work is immediately visible. */}
+                <nav aria-label="Projects" className="mt-10 border-t border-rule pt-7 lg:hidden">
+                    {categories.length > 1 ? (
+                        <div className="mb-3 flex items-baseline gap-5 text-[12px] leading-[1.25]">
                             {categories.map((entry) => (
                                 <button
                                     key={entry.name}
                                     type="button"
                                     onClick={() => selectCategory(entry)}
-                                    onMouseEnter={() =>
-                                        setHoveredTab(entry.name)
-                                    }
-                                    onFocus={() => setHoveredTab(entry.name)}
                                     aria-pressed={entry.name === category.name}
                                     className={`transition-colors duration-200 ${
-                                        litTab(entry.name)
+                                        entry.name === category.name
                                             ? "text-foreground"
                                             : "text-muted"
                                     }`}
@@ -220,55 +210,31 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                                 </button>
                             ))}
                         </div>
-
-                        <ul
-                            onMouseLeave={() => setHoveredProject(null)}
-                            onBlur={() => setHoveredProject(null)}
-                        >
-                            {category.projects.map((entry) => (
-                                <li key={entry.slug}>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            selectProject(entry.slug)
-                                        }
-                                        onMouseEnter={() =>
-                                            setHoveredProject(entry.slug)
-                                        }
-                                        onFocus={() =>
-                                            setHoveredProject(entry.slug)
-                                        }
-                                        aria-current={
-                                            entry.slug === project.slug
-                                        }
-                                        className={`block w-full border-b border-rule py-[19.4px] text-left text-[17px] leading-[1.25] transition-colors duration-200 ${
-                                            litProject(entry.slug)
-                                                ? "text-foreground"
-                                                : "text-muted"
-                                        }`}
-                                    >
-                                        {entry.title}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
-
-                    {project.description && (
-                        <div className="max-w-[22.5rem] text-[14px] leading-[1.7] text-body">
-                            {project.description
-                                .split(/\n{2,}/)
-                                .map((paragraph) => (
-                                    <p
-                                        key={paragraph}
-                                        className="mt-6 first:mt-0"
-                                    >
-                                        {paragraph}
-                                    </p>
-                                ))}
-                        </div>
+                    ) : (
+                        <p className="mb-3 text-[11px] leading-[1.35] text-meta">
+                            {category.name}
+                        </p>
                     )}
-                </div>
+
+                    <ul className="flex items-baseline gap-7 overflow-x-auto text-[17px] leading-[1.25]">
+                        {category.projects.map((entry) => (
+                            <li key={entry.slug} className="shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => selectProject(entry.slug)}
+                                    aria-current={entry.slug === project.slug}
+                                    className={`transition-colors duration-200 ${
+                                        entry.slug === project.slug
+                                            ? "text-foreground"
+                                            : "text-muted"
+                                    }`}
+                                >
+                                    {entry.title}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
             </div>
 
             <Gallery
@@ -276,7 +242,82 @@ export default function Portfolio({ categories }: { categories: Category[] }) {
                 images={project.images}
                 index={index}
                 onStep={stepImage}
+                className="mt-5 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mt-0"
             />
+
+            <div className="mt-8 flex flex-col lg:col-start-1 lg:row-start-2 lg:mt-0 lg:mb-5 lg:flex-row lg:gap-[59px]">
+                <nav
+                    aria-label="Projects"
+                    className="hidden w-[235px] shrink-0 lg:block"
+                >
+                    <div
+                        onMouseLeave={() => setHoveredTab(null)}
+                        onBlur={() => setHoveredTab(null)}
+                        className="flex items-baseline justify-between border-b border-rule pb-5 text-[17px] leading-[1.25]"
+                    >
+                        {categories.map((entry) => (
+                            <button
+                                key={entry.name}
+                                type="button"
+                                onClick={() => selectCategory(entry)}
+                                onMouseEnter={() => setHoveredTab(entry.name)}
+                                onFocus={() => setHoveredTab(entry.name)}
+                                aria-pressed={entry.name === category.name}
+                                className={`transition-colors duration-200 ${
+                                    litTab(entry.name)
+                                        ? "text-foreground"
+                                        : "text-muted"
+                                }`}
+                            >
+                                {entry.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <ul
+                        onMouseLeave={() => setHoveredProject(null)}
+                        onBlur={() => setHoveredProject(null)}
+                    >
+                        {category.projects.map((entry) => (
+                            <li key={entry.slug}>
+                                <button
+                                    type="button"
+                                    onClick={() => selectProject(entry.slug)}
+                                    onMouseEnter={() =>
+                                        setHoveredProject(entry.slug)
+                                    }
+                                    onFocus={() =>
+                                        setHoveredProject(entry.slug)
+                                    }
+                                    aria-current={entry.slug === project.slug}
+                                    className={`block w-full border-b border-rule py-[19.4px] text-left text-[17px] leading-[1.25] transition-colors duration-200 ${
+                                        litProject(entry.slug)
+                                            ? "text-foreground"
+                                            : "text-muted"
+                                    }`}
+                                >
+                                    {entry.title}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+
+                {project.description && (
+                    <div className="max-w-[22.5rem] text-[14px] leading-[1.7] text-body">
+                        {project.description
+                            .split(/\n{2,}/)
+                            .map((paragraph) => (
+                                <p
+                                    key={paragraph}
+                                    className="mt-6 first:mt-0"
+                                >
+                                    {paragraph}
+                                </p>
+                            ))}
+                    </div>
+                )}
+            </div>
         </main>
     );
 }

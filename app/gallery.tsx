@@ -11,12 +11,20 @@ type GalleryProps = {
     // Steps the gallery by +/-1; the caller decides what happens at the ends
     // (e.g. auto-advancing into the neighboring project).
     onStep: (delta: number) => void;
+    className?: string;
 };
 
 type Cursor = { x: number; y: number; direction: "left" | "right" };
 
-export default function Gallery({ images, index, onStep }: GalleryProps) {
+export default function Gallery({
+    images,
+    index,
+    onStep,
+    className = "",
+}: GalleryProps) {
     const frameRef = useRef<HTMLDivElement>(null);
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+    const didSwipeRef = useRef(false);
     const [cursor, setCursor] = useState<Cursor | null>(null);
 
     // Slides that have already been shown stay mounted so going back is instant;
@@ -50,14 +58,62 @@ export default function Gallery({ images, index, onStep }: GalleryProps) {
         });
     }
 
+    function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+        if (event.touches.length !== 1) return;
+        didSwipeRef.current = false;
+        touchStartRef.current = {
+            x: event.touches[0].clientX,
+            y: event.touches[0].clientY,
+        };
+    }
+
+    function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+        const start = touchStartRef.current;
+        touchStartRef.current = null;
+        if (!start || event.changedTouches.length !== 1) return;
+
+        const dx = event.changedTouches[0].clientX - start.x;
+        const dy = event.changedTouches[0].clientY - start.y;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            didSwipeRef.current = true;
+            onStep(dx < 0 ? 1 : -1);
+        }
+    }
+
+    function handleClick(event: React.MouseEvent<HTMLDivElement>) {
+        if (didSwipeRef.current) {
+            didSwipeRef.current = false;
+            return;
+        }
+
+        if (cursor) {
+            onStep(cursor.direction === "left" ? -1 : 1);
+            return;
+        }
+
+        const frame = frameRef.current;
+        if (!frame) {
+            onStep(1);
+            return;
+        }
+
+        const bounds = frame.getBoundingClientRect();
+        const x = event.clientX - bounds.left;
+        onStep(x < bounds.width / 2 ? -1 : 1);
+    }
+
     return (
-        <section className="gallery flex w-full flex-col lg:w-auto">
+        <section
+            className={`gallery flex w-full flex-col lg:w-auto ${className}`}
+        >
             <div
                 ref={frameRef}
                 onPointerMove={trackCursor}
                 onPointerLeave={() => setCursor(null)}
-                onClick={() => onStep(cursor?.direction === "left" ? -1 : 1)}
-                className={`gallery-frame relative w-full overflow-hidden bg-pane select-none ${
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                onClick={handleClick}
+                className={`gallery-frame relative w-full touch-pan-y overflow-hidden bg-pane select-none ${
                     cursor ? "gallery-frame--cursor-nav" : ""
                 }`}
             >
@@ -129,6 +185,9 @@ export default function Gallery({ images, index, onStep }: GalleryProps) {
                     </button>
                 </div>
 
+                <span className="justify-self-end lg:hidden">
+                    Swipe or tap
+                </span>
                 <span className="hidden justify-self-end lg:block">
                     Use arrow keys to navigate
                 </span>

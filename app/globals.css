@@ -65,7 +65,7 @@ body {
         --frame-height: calc(100dvh - 2.5rem - 3rem);
         width: min(
             calc(var(--frame-height) * var(--frame-ratio) * var(--frame-scale)),
-            47%
+            47vw
         );
     }
 
