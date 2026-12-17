@@ -161,7 +161,7 @@ export default function Gallery({
                 )}
             </div>
 
-            <div className="mt-4 grid grid-cols-3 items-center text-[12px] text-meta lg:mt-0 lg:h-12">
+            <div className="mt-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-[12px] text-meta lg:mt-0 lg:h-[clamp(2rem,4.5dvh,3rem)] lg:text-[clamp(10px,1.35dvh,12px)]">
                 <span aria-live="polite">
                     {index + 1}/{images.length}
                 </span>
@@ -185,10 +185,10 @@ export default function Gallery({
                     </button>
                 </div>
 
-                <span className="justify-self-end lg:hidden">
+                <span className="justify-self-end whitespace-nowrap lg:hidden">
                     Swipe or tap
                 </span>
-                <span className="hidden justify-self-end lg:block">
+                <span className="hidden justify-self-end whitespace-nowrap lg:block">
                     Use arrow keys to navigate
                 </span>
             </div>
